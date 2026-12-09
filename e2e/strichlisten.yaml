@@ -1,0 +1,256 @@
+# E2E fuer M19: Strichlisten (T-19.5, PRD Flow 10, FR-12, ADR-051).
+#
+# Eine Strichliste anlegen, zwei Labels darin, zaehlen, einmal Minus. Der
+# Verlauf zeigt genau die gezaehlten Striche, ein Neustart verliert nichts.
+# Dazu die Grenzen: keine Dublette je Strichliste (ohne Gross/Klein), Minus
+# bei null aus, Zuruecksetzen und Loeschen nur nach Rueckfrage.
+#
+# Nebenbei prueft der Flow die Pluralformen auf dem Geraet ("1 Label",
+# "2 Striche") - die Unit-Tests laufen unter Node, nicht unter Hermes.
+#
+# Kein eraseText (zaehlt Tastendruecke blind) und keine Umlaute in inputText.
+#
+# Laeuft gegen einen Release-Build (ADR-025): npm run android:release
+appId: de.toshopping.app
+---
+# --- Erster Start, dann in die Strichlisten ---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: 'add-input'
+    timeout: 60000
+- tapOn:
+    id: 'back-to-lists'
+- extendedWaitUntil:
+    visible:
+      id: 'quick-tallies'
+    timeout: 15000
+- tapOn:
+    id: 'quick-tallies'
+- extendedWaitUntil:
+    visible:
+      id: 'tally-lists-empty'
+    timeout: 15000
+
+# --- Strichliste anlegen: Danach steht man direkt darin ---
+- tapOn:
+    id: 'tally-list-create'
+- extendedWaitUntil:
+    visible:
+      id: 'tally-list-name'
+    timeout: 15000
+- tapOn:
+    id: 'tally-list-name'
+- inputText: 'Haushalt'
+- tapOn:
+    id: 'tally-list-create-confirm'
+- extendedWaitUntil:
+    visible:
+      id: 'tally-labels-empty'
+    timeout: 15000
+
+# --- Zwei Labels ---
+- tapOn:
+    id: 'tally-label-create'
+- extendedWaitUntil:
+    visible:
+      id: 'tally-label-name'
+    timeout: 15000
+- tapOn:
+    id: 'tally-label-name'
+- inputText: 'Pfand'
+- tapOn:
+    id: 'tally-label-create-confirm'
+- extendedWaitUntil:
+    visible:
+      id: 'tally-add-Pfand'
+    timeout: 15000
+- assertVisible:
+    id: 'tally-count-Pfand'
+    text: '0'
+
+# Dublette ohne Ruecksicht auf Gross/Klein: Anlegen bleibt aus (FR-12.2).
+- tapOn:
+    id: 'tally-label-create'
+- extendedWaitUntil:
+    visible:
+      id: 'tally-label-name'
+    timeout: 15000
+- tapOn:
+    id: 'tally-label-name'
+- inputText: 'pfand'
+- extendedWaitUntil:
+    visible:
+      id: 'tally-label-create-confirm'
+      enabled: false
+    timeout: 15000
+- tapOn: 'Abbrechen'
+- extendedWaitUntil:
+    notVisible:
+      id: 'tally-label-name'
+    timeout: 15000
+
+- tapOn:
+    id: 'tally-label-create'
+- extendedWaitUntil:
+    visible:
+      id: 'tally-label-name'
+    timeout: 15000
+- tapOn:
+    id: 'tally-label-name'
+- inputText: 'Kaffee'
+- tapOn:
+    id: 'tally-label-create-confirm'
+- extendedWaitUntil:
+    visible:
+      id: 'tally-add-Kaffee'
+    timeout: 15000
+
+# Minus ist bei null aus (FR-12.4).
+- assertVisible:
+    id: 'tally-remove-Kaffee'
+    enabled: false
+
+# --- Zaehlen: dreimal Plus, einmal Minus (FR-12.3, FR-12.4) ---
+- tapOn:
+    id: 'tally-add-Pfand'
+- tapOn:
+    id: 'tally-add-Pfand'
+- tapOn:
+    id: 'tally-add-Pfand'
+- extendedWaitUntil:
+    visible:
+      id: 'tally-count-Pfand'
+      text: '3'
+    timeout: 15000
+- tapOn:
+    id: 'tally-remove-Pfand'
+- extendedWaitUntil:
+    visible:
+      id: 'tally-count-Pfand'
+      text: '2'
+    timeout: 15000
+# Kennzahlen unter der Zahl (FR-12.6). Die Uhrzeit ist die von eben.
+- assertVisible: 'zuletzt heute \d\d:\d\d · diese Woche 2'
+# Das andere Label bleibt unberuehrt.
+- assertVisible:
+    id: 'tally-count-Kaffee'
+    text: '0'
+
+# --- Verlauf: genau die zwei Striche von heute (FR-12.7) ---
+- tapOn:
+    id: 'tally-label-Pfand'
+- extendedWaitUntil:
+    visible:
+      id: 'tally-day-today'
+    timeout: 15000
+- assertVisible: '2 insgesamt · diese Woche 2'
+- assertVisible: 'Heute'
+- assertVisible: '2 Striche'
+- tapOn:
+    id: 'tally-history-back'
+- extendedWaitUntil:
+    visible:
+      id: 'tally-add-Pfand'
+    timeout: 15000
+
+# --- Neustart: Die Striche sind noch da ---
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: 'quick-tallies'
+    timeout: 60000
+- tapOn:
+    id: 'quick-tallies'
+- extendedWaitUntil:
+    visible:
+      id: 'tally-list-Haushalt'
+    timeout: 15000
+# Die Karte zaehlt Labels und Striche (Pluralformen auf dem Geraet).
+- assertVisible: '2 Labels · 2 Striche'
+- tapOn:
+    id: 'tally-list-Haushalt'
+- extendedWaitUntil:
+    visible:
+      id: 'tally-count-Pfand'
+      text: '2'
+    timeout: 15000
+
+# --- Zuruecksetzen nur nach Rueckfrage (FR-12.5) ---
+- tapOn:
+    id: 'tally-label-more-Pfand'
+- extendedWaitUntil:
+    visible:
+      id: 'tally-label-menu-reset'
+    timeout: 15000
+- tapOn:
+    id: 'tally-label-menu-reset'
+- extendedWaitUntil:
+    visible:
+      id: 'tally-label-reset-confirm'
+    timeout: 15000
+- assertVisible: 'Alle 2 Striche werden gelöscht. Das lässt sich nicht rückgängig machen.'
+- tapOn:
+    id: 'tally-label-reset-confirm'
+- extendedWaitUntil:
+    visible:
+      id: 'tally-count-Pfand'
+      text: '0'
+    timeout: 15000
+
+# --- Label loeschen ---
+- tapOn:
+    id: 'tally-label-more-Kaffee'
+- extendedWaitUntil:
+    visible:
+      id: 'tally-label-menu-delete'
+    timeout: 15000
+- tapOn:
+    id: 'tally-label-menu-delete'
+- extendedWaitUntil:
+    visible:
+      id: 'tally-label-delete-confirm'
+    timeout: 15000
+- tapOn:
+    id: 'tally-label-delete-confirm'
+- extendedWaitUntil:
+    notVisible:
+      id: 'tally-add-Kaffee'
+    timeout: 15000
+
+# --- Zurueck in die Uebersicht, Strichliste loeschen ---
+- tapOn:
+    id: 'tally-list-back'
+- extendedWaitUntil:
+    visible:
+      id: 'tally-list-Haushalt'
+    timeout: 15000
+- assertVisible: '1 Label · 0 Striche'
+- tapOn:
+    id: 'tally-more-Haushalt'
+- extendedWaitUntil:
+    visible:
+      id: 'tally-menu-delete'
+    timeout: 15000
+- tapOn:
+    id: 'tally-menu-delete'
+- extendedWaitUntil:
+    visible:
+      id: 'tally-list-delete-confirm'
+    timeout: 15000
+- tapOn:
+    id: 'tally-list-delete-confirm'
+- extendedWaitUntil:
+    visible:
+      id: 'tally-lists-empty'
+    timeout: 15000
+
+# --- Zurueck fuehrt in die Listen-Uebersicht ---
+- tapOn:
+    id: 'tallies-back'
+- extendedWaitUntil:
+    visible:
+      id: 'list-Einkauf'
+    timeout: 15000

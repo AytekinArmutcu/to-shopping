@@ -52,6 +52,9 @@ describe('buildBackup und serializeBackup', () => {
         'recipeItems',
         'recipeSteps',
         'weeklyPlan',
+        'tallyLists',
+        'tallyLabels',
+        'tallyMarks',
       ].sort(),
     );
   });
@@ -154,14 +157,17 @@ describe('optionale Tabellen (ADR-046)', () => {
       'templateItems',
       'purchaseHistory',
     ]);
-    // recipeSteps kam mit M16 dazu (T-16.6) - hinten an die optionale Liste,
-    // nie an die Pflichtliste.
+    // recipeSteps kam mit M16 dazu (T-16.6), die Strichlisten mit M19
+    // (T-19.5) - immer hinten an die optionale Liste, nie an die Pflichtliste.
     expect([...OPTIONAL_BACKUP_TABLES]).toEqual([
       'pantry',
       'recipes',
       'recipeItems',
       'recipeSteps',
       'weeklyPlan',
+      'tallyLists',
+      'tallyLabels',
+      'tallyMarks',
     ]);
     expect(BACKUP_VERSION).toBe(1);
   });
@@ -240,6 +246,9 @@ describe('missingOptional (T-14.6)', () => {
         'recipeItems',
         'recipeSteps',
         'weeklyPlan',
+        'tallyLists',
+        'tallyLabels',
+        'tallyMarks',
       ]);
       expect(result.file.missingOptional).toEqual(result.missingOptional);
       expect(result.file.data.recipes).toEqual([]);
@@ -346,5 +355,48 @@ describe('needsBackupReminder', () => {
   it('laesst sich die Frist vorgeben', () => {
     expect(needsBackupReminder(null, null, start, start + 3 * TAG, 3)).toBe(true);
     expect(needsBackupReminder(null, null, start, start + 2 * TAG, 3)).toBe(false);
+  });
+});
+
+describe('Strichlisten in der Sicherung (T-19.5, ADR-051)', () => {
+  const datei = (data: Record<string, unknown>) =>
+    JSON.stringify({
+      format: BACKUP_FORMAT,
+      version: BACKUP_VERSION,
+      exportedAt: '2026-12-09T12:00:00.000Z',
+      schemaVersion: 5,
+      data,
+    });
+
+  it('nimmt eine Datei aus der Zeit vor M19 an und setzt die Strichlisten leer', () => {
+    const data = { ...leer() } as Record<string, unknown>;
+    delete data.tallyLists;
+    delete data.tallyLabels;
+    delete data.tallyMarks;
+
+    const result = parseBackup(datei(data), 5);
+
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.missingOptional).toEqual(['tallyLists', 'tallyLabels', 'tallyMarks']);
+      expect(result.file.data.tallyMarks).toEqual([]);
+    }
+  });
+
+  it('bringt Strichlisten, Labels und Striche unveraendert zurueck', () => {
+    const data: BackupData = {
+      ...leer(),
+      tallyLists: [{ id: 'tl-1', name: 'Haushalt', position: 0 }],
+      tallyLabels: [{ id: 'tb-1', listId: 'tl-1', name: 'Pfand', position: 0 }],
+      tallyMarks: [{ id: 'tm-1', labelId: 'tb-1', createdAt: 1_765_281_600_000 }],
+    };
+
+    const result = parseBackup(serializeBackup(buildBackup(data, 5)), 5);
+
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.file.data.tallyMarks).toEqual(data.tallyMarks);
+      expect(result.missingOptional).toEqual([]);
+    }
   });
 });

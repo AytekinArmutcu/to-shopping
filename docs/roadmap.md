@@ -56,6 +56,8 @@ Die beiden zuletzt geplanten Meilensteine **M10 (Vorschläge) und M11 (Vorlagen)
 | M16 | Rezepte vertiefen | 14 | Schritte und Gewürze, Grundvorrat zählt nicht als fehlend |
 | M17 | Kochen aus dem Vorrat | 5,5 | Filter „Alles da", Gerichte zu gewählten Zutaten |
 | M18 | Markttag: Farbe im Regal | 9,5 | Kategoriefarben, Orange, Flächen statt Linien |
+| M19 | Strichlisten | 9 | Mitzählen mit eigenen Labels, Verlauf mit Uhrzeit |
+| M20 | Zählen vom Startbildschirm | *geplant* | Plus-Knöpfe im Widget, ohne Risiko für die Datenbank |
 
 ---
 
@@ -386,6 +388,28 @@ Entschieden am 27. Oktober 2026, nachdem die App sieben Wochen täglich in Gebra
 | T-18.5 | Ganze Suite auf dem Emulator, Abnahmeliste ergänzt, Doku | – | 1 | 16/16 grün |
 
 **Abnahme:** Im Laden erkennt man Obst, Kühlregal und Trockenwaren am Farbton, hell und dunkel. Nichts ist kleiner als 48 dp geworden. Der Fortschritt bleibt bei offener Tastatur sichtbar.
+
+---
+
+### M19 – Strichlisten
+
+**Ziel:** Mitzählen, wie oft etwas passiert, in eigenen Strichlisten mit eigenen Labels (FR-12, ADR-051). Besprochen und entschieden am 9. Dezember 2026.
+
+| ID | Aufgabe | FR | h | Fertig, wenn … |
+|---|---|---|---|---|
+| T-19.1 | Schema: `tally_lists`, `tally_labels`, `tally_marks`, Migration 0004, Kaskaden im Schematest | FR-12.1–12.3 | 1 | Migration erzeugt, nie von Hand geändert; Kaskaden getestet |
+| T-19.2 | Reine Logik: Namen säubern, Dubletten je Strichliste, Kennzahlen (Anzahl, zuletzt, diese Woche ab Montag), Verlauf nach Tagen, Uhrzeit | FR-12.2, 12.6, 12.7 | 2 | Tests: Wochengrenze Sonntag/Montag, Mitternacht, Gleichstand, leere Labels |
+| T-19.3 | Repository: Live-Abfragen, Strich setzen, jüngsten entfernen, zurücksetzen, Strichliste und Label anlegen, umbenennen, löschen | FR-12.1–12.5 | 1,5 | Minus trifft genau den jüngsten Strich |
+| T-19.4 | Bildschirme: Strichlisten-Übersicht, Strichliste mit Labels (Plus und Minus, 48 dp), Verlauf; Einstieg über Knopf und Menü der Listen-Übersicht | FR-12 | 3 | Hell und dunkel, Screenreader-Texte, große Schrift bricht um |
+| T-19.5 | Sicherung (drei optionale Tabellen), E2E `strichlisten.yaml`, Abnahmepunkte, Doku | FR-12.8 | 1,5 | Ganze Suite grün auf dem Emulator |
+
+**Abnahme:** Zwei Strichlisten mit je zwei Labels anlegen, zählen, einmal Minus. Der Verlauf zeigt genau die gezählten Striche mit Uhrzeit. Nach Sicherung und Wiederherstellung ist alles noch da.
+
+---
+
+### M20 – Zählen vom Startbildschirm (geplant)
+
+**Ziel:** Ein Widget mit Plus-Knöpfen für bis zu vier markierte Labels. Erst nach einigen Tagen mit M19. Das Widget schreibt in eine Warteschlange, nicht in die Datenbank (wird ADR-052, siehe „Offene Entscheidungen" in `decisions.md`). Aufgaben werden geplant, wenn es losgeht; Schätzung 6–8 Stunden.
 
 ---
 

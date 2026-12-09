@@ -175,6 +175,20 @@ Die Flows sind die verbindliche Beschreibung des Verhaltens. Bei Widersprüchen 
 
 ---
 
+### Flow 10 – Mitzählen (V2)
+
+**Auslöser:** „Wie oft habe ich diese Woche schon Wäsche gewaschen?"
+
+1. Übersicht → **Striche**. Die Strichlisten stehen als Karten da, zum Beispiel „Haushalt".
+2. Ein Tipp öffnet die Strichliste: Jedes Label ist eine Zeile mit großer Zahl, darunter „zuletzt gestern 19:10 · diese Woche 2".
+3. **Plus** setzt einen Strich. Die Zahl steigt sofort, das Telefon klopft kurz.
+4. Verzählt? **Minus** nimmt genau den Strich von eben zurück, nicht irgendeinen.
+5. Ein Tipp auf das Label zeigt den Verlauf: „Heute · 1" mit 08:12, „Mo. 7.12. · 1" mit 19:10.
+
+**Erfolgskriterium:** Ein Strich kostet von der Listen-Übersicht aus drei Tipps, aus einer offenen Strichliste einen.
+
+---
+
 ## 5. Funktionsumfang V1
 
 Die Anforderungen sind durchnummeriert und werden in `roadmap.md` auf Meilensteine abgebildet.
@@ -310,6 +324,20 @@ Hebt zwei Nicht-Ziele aus Abschnitt 6 auf (Widget, Rezepte) und fügt den Vorrat
 | FR-11.3 | Das Widget aktualisiert sich nach jeder Änderung in der App, spätestens alle 30 Minuten |
 | FR-11.4 | Das Widget folgt dem hellen und dunklen Systemdesign |
 | FR-11.5 | Das Widget liest nur; es verändert keine Daten (ADR-045) |
+
+### FR-12 Strichlisten
+
+| ID | Anforderung |
+|---|---|
+| FR-12.1 | Mehrere benannte Strichlisten lassen sich anlegen, umbenennen und löschen; Löschen nur nach Rückfrage |
+| FR-12.2 | In jeder Strichliste legt der Nutzer eigene Labels an, benennt sie um und löscht sie. Ein Name kommt je Strichliste nur einmal vor, ohne Rücksicht auf Groß- und Kleinschreibung |
+| FR-12.3 | Ein Tipp auf Plus setzt einen Strich mit dem aktuellen Zeitpunkt; das Gerät gibt ein kurzes haptisches Feedback |
+| FR-12.4 | Minus entfernt den **jüngsten** Strich des Labels; bei null Strichen ist Minus nicht verfügbar |
+| FR-12.5 | Zurücksetzen entfernt alle Striche eines Labels, nur nach Rückfrage |
+| FR-12.6 | Je Label sichtbar: Gesamtzahl, wann zuletzt (Heute, Gestern oder Datum, jeweils mit Uhrzeit) und wie viele in dieser Woche, gerechnet ab Montag |
+| FR-12.7 | Ein Tipp auf ein Label zeigt den Verlauf: Striche nach Tagen gruppiert, neueste zuerst, mit Uhrzeit |
+| FR-12.8 | Strichlisten sind Teil der Vollsicherung; Sicherungen ohne Strichlisten bleiben lesbar (ADR-046) |
+| FR-12.9 | Keine Geldbeträge, keine Ziele oder Erinnerungen, keine Verknüpfung mit Produkten (ADR-051) |
 
 ---
 

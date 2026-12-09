@@ -57,6 +57,8 @@ categories ──┬── products ──┬── list_items ── lists ─�
              │              ├── pantry
              │              └── recipe_items ── recipes ──┬── weekly_plan
              └── list_category_order        └── recipe_steps
+
+tally_lists ── tally_labels ── tally_marks        (eigenständig, ADR-051)
 ```
 
 Grundregel: **Listeneinträge sind vom Katalog entkoppelt.** Jeder Eintrag trägt den Produktnamen als Kopie mit sich (`name`), zusätzlich optional die Produkt-Referenz (`product_id`). Wird ein Produkt gelöscht, bleibt der Listeneintrag als Text bestehen (PRD Flow 6.3). Dasselbe Prinzip gilt für Historie und Vorlagen.
@@ -192,6 +194,36 @@ Die Gerichte dieser Woche – nur die Auswahl, keine Wochentage (ADR-044).
 |---|---|---|
 | `recipe_id` | TEXT, PK, FK → `recipes.id` | `ON DELETE CASCADE` |
 | `added_at` | INTEGER, NOT NULL | |
+
+#### `tally_lists`
+Strichlisten (FR-12, ADR-051). Eigenständig, ohne Bezug zu Produkten oder Einkaufslisten.
+
+| Spalte | Typ | Bemerkung |
+|---|---|---|
+| `id` | TEXT, PK | |
+| `name` | TEXT, NOT NULL | höchstens 40 Zeichen; darf mehrfach vorkommen |
+| `position` | INTEGER, NOT NULL, Standard 0 | Reihenfolge in der Übersicht |
+| `created_at` | INTEGER, NOT NULL | |
+
+#### `tally_labels`
+Die Labels einer Strichliste.
+
+| Spalte | Typ | Bemerkung |
+|---|---|---|
+| `id` | TEXT, PK | |
+| `list_id` | TEXT, FK → `tally_lists.id`, NOT NULL | `ON DELETE CASCADE` |
+| `name` | TEXT, NOT NULL | eindeutig je Strichliste ohne Groß/Klein (Index auf `list_id, lower(name)`) |
+| `position` | INTEGER, NOT NULL, Standard 0 | neue Labels ans Ende |
+| `created_at` | INTEGER, NOT NULL | |
+
+#### `tally_marks`
+Ein Datensatz je Strich. **Keine Zählerspalte:** Die Zahl eines Labels ist die Anzahl seiner Zeilen (ADR-051).
+
+| Spalte | Typ | Bemerkung |
+|---|---|---|
+| `id` | TEXT, PK | beginnt mit der Zeit, entscheidet bei Gleichstand, welcher Strich der jüngste ist |
+| `label_id` | TEXT, FK → `tally_labels.id`, NOT NULL | `ON DELETE CASCADE`; Index auf `label_id, created_at` |
+| `created_at` | INTEGER, NOT NULL | Zeitpunkt des Tippens; Minus löscht den jüngsten |
 
 #### `app_state`
 Schlüssel-Wert-Ablage für alles, was kein eigenes Schema verdient.
@@ -351,12 +383,12 @@ Einkaufsliste „Rewe" (2 Artikel)
     "listCategoryOrder": [], "listItems": [],
     "templates": [], "templateItems": [], "purchaseHistory": [],
     "pantry": [], "recipes": [], "recipeItems": [], "recipeSteps": [],
-    "weeklyPlan": []
+    "weeklyPlan": [], "tallyLists": [], "tallyLabels": [], "tallyMarks": []
   }
 }
 ```
 
-Die acht Tabellen aus V1 sind **Pflichttabellen**, alle später hinzugekommenen (`pantry`, `recipes`, `recipeItems`, `recipeSteps`, `weeklyPlan`) sind **optional**: Fehlt eine optionale Tabelle in der Datei, gilt sie als leer, sodass Sicherungen aus V1 lesbar bleiben. Weil das eine verträgliche Änderung ist, bleibt `version` bei 1, und die Pflichtliste wächst nie mehr (ADR-046).
+Die acht Tabellen aus V1 sind **Pflichttabellen**, alle später hinzugekommenen (`pantry`, `recipes`, `recipeItems`, `recipeSteps`, `weeklyPlan`, seit M19 `tallyLists`, `tallyLabels`, `tallyMarks`) sind **optional**: Fehlt eine optionale Tabelle in der Datei, gilt sie als leer, sodass Sicherungen aus V1 lesbar bleiben. Weil das eine verträgliche Änderung ist, bleibt `version` bei 1, und die Pflichtliste wächst nie mehr (ADR-046).
 
 `parseBackup` meldet zusätzlich, welche optionalen Tabellen fehlten (`missingOptional`). Fehlte `recipes`, setzt die Wiederherstellung nach ihrer Transaktion den Merker `recipes_seeded` zurück: Die Rezepttabelle ist nach dem Ersetzen leer, und ohne diesen Schritt käme der Grundstock nie zurück. Beim nächsten Start sät `seedRecipesOnce`. Eine vorhandene, aber leere `recipes`-Tabelle lässt den Merker stehen. Fehlte `recipeSteps` (Datei aus der Zeit vor M16), setzt die Wiederherstellung außerdem `catalog_seed_version` auf `0`: Die Produkte der Datei kennen `is_staple` noch nicht, und die neuen Gewürze fehlen – der nächste Start trägt beides über `upgradeCatalogOnce` nach (ADR-047). `products.is_staple` selbst braucht keine Sonderbehandlung: Die Sicherung schreibt alle Spalten, die Wiederherstellung übernimmt nur bekannte (`pickKnownColumns`), eine ältere Datei ohne die Spalte bekommt den Standardwert 0. `app_state` selbst gehört nie in die Sicherung.
 
@@ -419,6 +451,7 @@ To-Shopping/
 │   │   ├── templates/
 │   │   ├── history/
 │   │   ├── diagnostics/          # Fehlerspeicher, Error Boundary
+│   │   ├── tallies/              # Strichlisten (ADR-051): Kennzahlen und Verlauf in logic.ts
 │   │   └── transfer/             # Export, Import, Sicherung, Formate
 │   ├── components/               # domänenfreie UI-Bausteine
 │   ├── theme/                    # Material-3-Farbschema (Grün, Orange als Akzent), Kategoriefarben (ADR-049), Kontrastprüfung

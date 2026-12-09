@@ -194,13 +194,32 @@ Hell **und** dunkel, jeweils einmal durchgehen:
 
 ---
 
+## 13. Strichlisten (M19, ADR-051)
+
+Hell **und** dunkel, jeweils einmal durchgehen:
+
+- [ ] Übersicht: Der dritte Knopf „Striche" steht neben Vorrat und Rezepte, alle drei in einer Zeile; im Menü steht „Strichlisten"
+- [ ] Zwei Strichlisten anlegen, zum Beispiel „Haushalt" und „Sport"; nach dem Anlegen steht man direkt darin
+- [ ] In „Haushalt" zwei Labels anlegen. Ein drittes mit einem schon vorhandenen Namen in anderer Schreibweise geht nicht, darunter steht warum
+- [ ] Plus mehrmals tippen: Die Zahl steigt sofort, das Telefon klopft kurz
+- [ ] Minus nimmt genau einen Strich zurück; bei 0 ist Minus grau
+- [ ] Unter der Zahl steht „zuletzt heute HH:MM · diese Woche n" mit der richtigen Uhrzeit
+- [ ] Ein Tipp auf das Label zeigt den Verlauf: „Heute", die Anzahl und die Uhrzeiten, neueste zuerst
+- [ ] Am nächsten Tag: Der Strich von gestern steht als „Gestern" im Verlauf und „zuletzt gestern …" unter der Zahl
+- [ ] Zurücksetzen und Löschen fragen nach; Abbrechen ändert nichts
+- [ ] Sicherung erstellen, eine Strichliste löschen, Sicherung zurückspielen: Die Strichliste ist mit allen Strichen wieder da
+- [ ] Große Systemschrift: Name und „zuletzt …" brechen um, Plus und Minus bleiben ganz sichtbar
+- [ ] Mit dem Screenreader: Ein Label wird mit Name, Zahl und „zuletzt …" vorgelesen, Plus als „Strich für …", Minus als „Letzten Strich für … entfernen"
+
+---
+
 ## Ergebnis
 
 | | |
 |---|---|
 | Datum | |
 | Gerät, Android-Version | |
-| Punkte 1–12 abgehakt | |
+| Punkte 1–13 abgehakt | |
 | Gefundene Mängel | |
 
 Gefundene Mängel gehören als Notiz gesammelt, nicht sofort behoben — außer

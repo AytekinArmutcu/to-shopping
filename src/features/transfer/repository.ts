@@ -12,8 +12,11 @@ import {
   products,
   purchaseHistory,
   recipeItems,
-  recipeSteps,
   recipes,
+  recipeSteps,
+  tallyLabels,
+  tallyLists,
+  tallyMarks,
   templateItems,
   templates,
   weeklyPlan,
@@ -204,6 +207,9 @@ const BACKUP_SOURCES = {
   recipeItems,
   recipeSteps,
   weeklyPlan,
+  tallyLists,
+  tallyLabels,
+  tallyMarks,
 } as const;
 
 /**
@@ -215,8 +221,14 @@ const BACKUP_SOURCES = {
  * zuletzt.
  * Eingefuegt wird in der Reihenfolge von BACKUP_TABLES, dort stehen sie
  * hinter `products`.
+ *
+ * Die Strichlisten haengen an nichts anderem (ADR-051); innerhalb gilt:
+ * Striche vor Labels vor Strichlisten.
  */
 const DELETE_ORDER = [
+  'tallyMarks',
+  'tallyLabels',
+  'tallyLists',
   'weeklyPlan',
   'recipeItems',
   'recipeSteps',

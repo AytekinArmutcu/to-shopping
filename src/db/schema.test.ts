@@ -9,6 +9,8 @@ import {
   recipeItems,
   recipeSteps,
   recipes,
+  tallyLabels,
+  tallyMarks,
   templateItems,
   weeklyPlan,
 } from './schema';
@@ -106,5 +108,25 @@ describe('Rezeptschritte und Grundvorrat (T-16.1)', () => {
     expect(column).toBeDefined();
     expect(column?.notNull).toBe(true);
     expect(column?.default).toBe(false);
+  });
+});
+
+describe('Strichlisten (T-19.1, ADR-051)', () => {
+  it('nimmt beim Loeschen einer Strichliste ihre Labels mit', () => {
+    expect(onDeleteOf(tallyLabels, 'list_id')).toBe('cascade');
+  });
+
+  it('nimmt beim Loeschen eines Labels seine Striche mit', () => {
+    expect(onDeleteOf(tallyMarks, 'label_id')).toBe('cascade');
+  });
+
+  it('haelt Labelnamen je Strichliste eindeutig', () => {
+    const config = getTableConfig(tallyLabels);
+    expect(config.indexes.some((entry) => entry.config.unique)).toBe(true);
+  });
+
+  it('kennt keine Zaehlerspalte - die Zahl ist die Anzahl der Striche', () => {
+    const names = getTableConfig(tallyLabels).columns.map((entry) => entry.name);
+    expect(names).not.toContain('count');
   });
 });

@@ -1138,6 +1138,34 @@ Die erste Vermutung war eine verpasste Tastaturmeldung beim Öffnen des Screens;
 
 ---
 
+## ADR-051 – Strichlisten: jeder Strich ist eine Zeile, nicht ein Zählerstand
+
+**Datum:** 2026-12-09 · **Status:** Angenommen
+
+**Kontext**
+Der Auftraggeber möchte mitzählen, wie oft etwas passiert – Wäsche, Pfand, Kaffee –, in eigenen Strichlisten mit eigenen Labels. Besprochen am 9. Dezember 2026: ein Zähler je Label, Zeitpunkt je Strich, Minus nimmt den letzten Strich zurück, Zählen vom Startbildschirm erst in einem eigenen Meilenstein (M20).
+
+**Entscheidung**
+1. **Drei Tabellen:** `tally_lists` (Strichlisten), `tally_labels` (Labels, CASCADE an der Strichliste, Name je Strichliste eindeutig ohne Groß/Klein), `tally_marks` (ein Datensatz je Strich mit `created_at`, CASCADE am Label, Index auf Label und Zeit).
+2. **Die Zahl ist abgeleitet:** Anzahl der Zeilen in `tally_marks`. Es gibt keine Spalte `count`.
+3. **Minus löscht den jüngsten Strich** des Labels (nach Zeit, bei Gleichstand nach ID). **Zurücksetzen** löscht alle Striche des Labels. Beides ist echtes Löschen; der Verlauf zeigt danach, was wirklich gezählt ist.
+4. **Kennzahlen und Verlauf sind reine Logik** (`features/tallies/logic.ts`): Gesamtzahl, zuletzt, diese Woche ab Montag 0 Uhr Ortszeit, Gruppierung nach Tagen. Die Datenbank liefert nur Zeitstempel.
+5. **Strichlisten sind eigenständig.** Kein Bezug zu Produkten, Listen oder Vorrat, keine Kategoriefarben (ADR-049 Punkt 4: Farben nur, wo Abteilungen die Struktur sind). Grün und das orange „Neu" wie überall.
+6. **Sicherung:** die drei Tabellen hinten an die optionale Liste (ADR-046). Eine ältere Datei ohne sie ergibt leere Strichlisten; `BACKUP_VERSION` bleibt 1.
+
+**Verworfen**
+- *Eine Spalte `count` am Label.* Am einfachsten, aber ohne Verlauf, ohne „diese Woche" und ohne ehrliches Minus. Nachrüsten ginge nicht: Alte Striche hätten nie eine Uhrzeit.
+- *Zählerspalte plus Verlauf daneben.* Zwei Wahrheiten für dieselbe Zahl, die auseinanderlaufen, sobald eine Schreibstelle eine von beiden vergisst.
+- *Labels als Schlagworte auf Strichen* oder *Personen × Dinge als Tabelle.* Beides besprochen und abgewählt: auf dem Handy langsamer, und der Bedarf ist „wie oft".
+
+**Preis**
+- Die Zahl ist ein `COUNT` statt ein gelesener Wert. Bei täglichem Zählen sind das rund 365 Zeilen je Label und Jahr – für SQLite nichts.
+- Jeder Strich kostet etwa 50 Byte in der Datenbank und in der Sicherung.
+
+**Vorbereitet für M20:** Weil ein Strich nur eine neue Zeile mit Zeitstempel ist, kann ein Widget später Striche in eine Warteschlange legen, die die App mit ihren ursprünglichen Zeitpunkten übernimmt – ohne Zähler zusammenzuführen. Warum das Widget nicht selbst in die Datenbank schreiben darf, wird ADR-052.
+
+---
+
 ## Offene Entscheidungen (bewusst vertagt)
 
 | Thema | Wann zu entscheiden | Was dann abzuwägen ist |
@@ -1147,6 +1175,7 @@ Die erste Vermutung war eine verpasste Tastaturmeldung beim Öffnen des Screens;
 | iOS-Portierung | wenn Gerät und Budget vorhanden | Cloud-Build-Kosten, Share Extension, App-Store-Review |
 | Crash-Reporting (Sentry EU) | bei öffentlicher Veröffentlichung | AVV, Datenschutzerklärung, Einwilligung |
 | ~~Homescreen-Widget~~ | *entschieden: ADR-045, M15* | — |
+| Zählen vom Startbildschirm (M20) | nach einigen Tagen mit M19 | Das Widget darf nicht selbst in die Datenbank schreiben: App und Widget benutzen zwei verschiedene SQLite-Bibliotheken im selben Prozess, die ihre Sperren gegenseitig nicht sehen – ein dokumentierter Weg zur beschädigten Datenbank. Vorschlag: Warteschlange neben der Datenbank, die App übernimmt sie in einer Transaktion. Wird ADR-052 |
 | Barcode-Scan | V2 | Kameraberechtigung, Produktdatenquelle |
 | Monetarisierung | nur bei öffentlicher Veröffentlichung | DSA-Händlerdaten werden dann öffentlich |
 | Android Auto-Backup | jederzeit | siehe ADR-004 |

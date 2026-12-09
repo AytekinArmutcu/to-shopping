@@ -295,6 +295,15 @@ export function ListsScreen() {
             }}
           />
           <Menu.Item
+            leadingIcon="tally-mark-5"
+            title={t('lists.talliesMenu')}
+            testID="open-tallies"
+            onPress={() => {
+              setAppMenuOpen(false);
+              router.push('/strichlisten');
+            }}
+          />
+          <Menu.Item
             leadingIcon="tag-multiple-outline"
             title={t('lists.products')}
             testID="open-products"
@@ -358,7 +367,9 @@ export function ListsScreen() {
 
       {/* Vorrat und Rezepte offen statt nur im Menue (ADR-049): Beides wird
           mehrmals die Woche gebraucht. Die Menueeintraege bleiben trotzdem -
-          wer sie kennt, soll sie nicht verlieren, und die E2E-Flows nutzen sie. */}
+          wer sie kennt, soll sie nicht verlieren, und die E2E-Flows nutzen sie.
+          Seit M19 dazu die Strichlisten (ADR-051). Drei Knoepfe "compact",
+          damit sie auch auf 360 dp nebeneinander passen. */}
       <View style={styles.quick}>
         <Button
           mode="contained-tonal"
@@ -366,6 +377,7 @@ export function ListsScreen() {
           onPress={() => router.push('/vorrat')}
           accessibilityLabel={t('lists.pantry')}
           testID="quick-pantry"
+          compact
           style={styles.quickButton}
           contentStyle={styles.quickContent}
         >
@@ -377,10 +389,23 @@ export function ListsScreen() {
           onPress={() => router.push('/rezepte')}
           accessibilityLabel={t('lists.recipes')}
           testID="quick-recipes"
+          compact
           style={styles.quickButton}
           contentStyle={styles.quickContent}
         >
           {t('lists.recipes')}
+        </Button>
+        <Button
+          mode="contained-tonal"
+          icon="tally-mark-5"
+          onPress={() => router.push('/strichlisten')}
+          accessibilityLabel={t('lists.talliesMenu')}
+          testID="quick-tallies"
+          compact
+          style={styles.quickButton}
+          contentStyle={styles.quickContent}
+        >
+          {t('lists.tallies')}
         </Button>
       </View>
 

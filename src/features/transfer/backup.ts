@@ -46,6 +46,9 @@ export const REQUIRED_BACKUP_TABLES = [
  * `recipeSteps` und `weeklyPlan` zeigen auf `recipes`, also muss `recipes`
  * davor stehen. `recipeSteps` kam mit M16 dazu (ADR-047) - eine Datei aus der
  * Zeit davor hat die Tabelle nicht, und das ist erlaubt.
+ *
+ * Die Strichlisten kamen mit M19 (ADR-051), ebenfalls hinten an und in ihrer
+ * eigenen Reihenfolge: Labels zeigen auf Strichlisten, Striche auf Labels.
  */
 export const OPTIONAL_BACKUP_TABLES = [
   'pantry',
@@ -53,6 +56,9 @@ export const OPTIONAL_BACKUP_TABLES = [
   'recipeItems',
   'recipeSteps',
   'weeklyPlan',
+  'tallyLists',
+  'tallyLabels',
+  'tallyMarks',
 ] as const;
 
 /**

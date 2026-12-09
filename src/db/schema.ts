@@ -191,6 +191,55 @@ export const recipeSteps = sqliteTable('recipe_steps', {
   text: text('text').notNull(),
 });
 
+/**
+ * Strichlisten (FR-12, ADR-051): benannte Sammlungen eigener Labels.
+ * Eigenstaendig - kein Bezug zu Produkten oder Einkaufslisten.
+ */
+export const tallyLists = sqliteTable('tally_lists', {
+  id: text('id').primaryKey(),
+  name: text('name').notNull(),
+  position: integer('position').notNull().default(0),
+  createdAt: integer('created_at').notNull().default(now),
+});
+
+/**
+ * Labels einer Strichliste. Der Name ist je Strichliste eindeutig, ohne
+ * Ruecksicht auf Gross-/Kleinschreibung: Zwei Zeilen "Pfand" und "pfand"
+ * in derselben Strichliste waeren nicht zu unterscheiden.
+ */
+export const tallyLabels = sqliteTable(
+  'tally_labels',
+  {
+    id: text('id').primaryKey(),
+    listId: text('list_id')
+      .notNull()
+      .references(() => tallyLists.id, { onDelete: 'cascade' }),
+    name: text('name').notNull(),
+    position: integer('position').notNull().default(0),
+    createdAt: integer('created_at').notNull().default(now),
+  },
+  (table) => [uniqueIndex('tally_labels_list_name').on(table.listId, sql`lower(${table.name})`)],
+);
+
+/**
+ * Ein Datensatz je Strich (ADR-051). Die Zahl eines Labels ist die Anzahl
+ * dieser Zeilen - es gibt bewusst keine Spalte "count", damit Minus genau den
+ * juengsten Strich trifft und der Verlauf nie von der Zahl abweicht.
+ */
+export const tallyMarks = sqliteTable(
+  'tally_marks',
+  {
+    id: text('id').primaryKey(),
+    labelId: text('label_id')
+      .notNull()
+      .references(() => tallyLabels.id, { onDelete: 'cascade' }),
+    createdAt: integer('created_at').notNull(),
+  },
+  // Zaehlen, "zuletzt" und der Verlauf lesen immer die Striche eines Labels
+  // nach Zeit.
+  (table) => [index('tally_marks_label_time').on(table.labelId, table.createdAt)],
+);
+
 /** Schluessel-Wert-Ablage fuer alles, was kein eigenes Schema verdient. */
 export const appState = sqliteTable('app_state', {
   key: text('key').primaryKey(),
@@ -209,3 +258,6 @@ export type Recipe = typeof recipes.$inferSelect;
 export type RecipeItem = typeof recipeItems.$inferSelect;
 export type WeeklyPlanEntry = typeof weeklyPlan.$inferSelect;
 export type RecipeStep = typeof recipeSteps.$inferSelect;
+export type TallyList = typeof tallyLists.$inferSelect;
+export type TallyLabel = typeof tallyLabels.$inferSelect;
+export type TallyMark = typeof tallyMarks.$inferSelect;
